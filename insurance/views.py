@@ -1,5 +1,6 @@
 from decimal import Decimal
 from django.contrib import messages
+from django.db import IntegrityError
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import (
@@ -54,23 +55,30 @@ def create_policy_view(request):
         customer = get_object_or_404(Customer, pk=customer_id)
         agent = Agent.objects.filter(pk=agent_id).first() if agent_id else None
 
-        policy = Policy.objects.create(
-            policy_number=policy_number,
-            customer=customer,
-            agent=agent,
-            policy_type=policy_type,
-            premium=premium,
-            vehicle_vin=vehicle_vin,
-            vehicle_model=vehicle_model,
-            property_address=property_address,
-            property_value=property_value,
-        )
-        process_policy_lifecycle(
-            policy=policy,
-            txn_type=PolicyTransaction.TransactionType.NEW_BUSINESS,
-            notes="New Business issued via Dashboard.",
-        )
-        messages.success(request, f"Policy {policy.policy_number} created and commission calculated!")
+        try:
+            policy = Policy.objects.create(
+                policy_number=policy_number,
+                customer=customer,
+                agent=agent,
+                policy_type=policy_type,
+                premium=premium,
+                vehicle_vin=vehicle_vin,
+                vehicle_model=vehicle_model,
+                property_address=property_address,
+                property_value=property_value,
+            )
+            process_policy_lifecycle(
+                policy=policy,
+                txn_type=PolicyTransaction.TransactionType.NEW_BUSINESS,
+                notes="New Business issued via Dashboard.",
+            )
+            messages.success(request, f"Policy {policy.policy_number} created and commission calculated!")
+        except IntegrityError:
+            messages.error(
+                request,
+                f"Policy number '{policy_number}' already exists. Please use a unique policy number.",
+            )
+
         return redirect("dashboard")
 
     return redirect("dashboard")
