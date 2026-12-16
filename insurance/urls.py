@@ -8,4 +8,7 @@ urlpatterns = [
     path("policy/<int:policy_id>/endorse/", views.endorsement_view, name="endorsement"),
     path("ticket/create/", views.create_ticket_view, name="create_ticket"),
     path("ticket/<int:ticket_id>/resolve/", views.resolve_ticket_view, name="resolve_ticket"),
+    # AI Assistant routes
+    path("ai-assistant/", views.ai_assistant_view, name="ai_assistant"),
+    path("api/ai-ask/", views.ai_ask_api_view, name="ai_ask_api"),
 ]
